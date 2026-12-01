@@ -349,6 +349,9 @@ function packingRules() {
   if (condition === 'foggy' && feel !== 'cold') {
     rules.push({ verb: 'bring', reminder: 'You should bring a jacket or sweater for the foggy day.', alternatives: [['jacket'], ['sweater']] });
   }
+  if (!rules.some(rule => rule.verb === 'bring')) {
+    rules.push({ verb: 'bring', reminder: 'You should bring a water bottle.', alternatives: [['waterbottle']] });
+  }
   return rules;
 }
 
@@ -391,7 +394,7 @@ function packingPracticeSentences() {
   const wear = rules.find(rule => rule.verb === 'wear').reminder;
   const putOn = rules.find(rule => rule.verb === 'put on').reminder;
   const bringRules = rules.filter(rule => rule.verb === 'bring');
-  const bring = bringRules.length ? bringRules.map(rule => rule.reminder).join(' ') : 'You should bring a water bottle.';
+  const bring = bringRules.map(rule => rule.reminder).join(' ');
   return [wear, putOn, bring];
 }
 
@@ -482,8 +485,9 @@ function checkBag() {
   const unsuitableItems = [...state.packed].filter(id => !suitable.has(id));
   if (unsuitableItems.length) {
     const shownItems = unsuitableItems.slice(0, 3);
-    const more = unsuitableItems.length > shownItems.length ? ` and ${unsuitableItems.length - shownItems.length} more item${unsuitableItems.length - shownItems.length === 1 ? '' : 's'}` : '';
-    $('bagFeedback').textContent = `${unsuitableItems.length === 1 ? 'This item does' : 'These items do'} not match the weather: ${itemNames(shownItems)}${more}. You should take ${unsuitableItems.length === 1 ? 'it' : 'them'} out.`;
+    const remainingCount = unsuitableItems.length - shownItems.length;
+    const summary = remainingCount ? `${shownItems.map(id => ITEMS.find(item => item.id === id).name).join(', ')}, and ${remainingCount} more item${remainingCount === 1 ? '' : 's'}` : itemNames(shownItems);
+    $('bagFeedback').textContent = `${unsuitableItems.length === 1 ? 'This item does' : 'These items do'} not match the weather: ${summary}. You should take ${unsuitableItems.length === 1 ? 'it' : 'them'} out.`;
     speak($('bagFeedback').textContent);
     resetBagCheckButton();
     return;
