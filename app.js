@@ -449,7 +449,7 @@ function openPack() {
   $('packRainChance').textContent = `Rain ${weather.rain}%`;
   $('packWindSpeed').textContent = `Wind ${weather.wind} km/h`;
   $('packUpdatedTime').textContent = `Updated: ${new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', dateStyle:'medium', timeStyle:'short'}).format(new Date())} (Taiwan)`;
-  $('packListenSentence').textContent = `Let's pack for ${state.city.city}. It is ${weather.condition} and ${weather.feel}. It is ${weather.average} degrees. Put clothes in your bag.`;
+  $('packListenSentence').textContent = `Let's pack for ${state.city.city}. It is ${weather.condition} and ${weather.feel}. It is ${weather.average} degrees Celsius. Put clothes in your bag.`;
   $('bagFeedback').textContent = `What do you need in ${state.city.city}?`;
   resetBagCheckButton();
   renderItems();
