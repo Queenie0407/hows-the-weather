@@ -300,56 +300,111 @@ function packingRules() {
 
   if (condition === 'snowy' || feel === 'cold') {
     rules.push({
-      hint: 'Bring a coat and pants.',
+      verb: 'wear',
+      reminder: 'You should wear a coat and pants.',
       alternatives: [['coat', 'pants']]
     });
   } else if (feel === 'cool') {
     rules.push({
-      hint: 'Bring a sweater or jacket with pants.',
+      verb: 'wear',
+      reminder: 'You should wear a sweater or jacket with pants.',
       alternatives: [['sweater', 'pants'], ['jacket', 'pants']]
     });
   } else if (secureBottom) {
     rules.push({
-      hint: 'Wear a T-shirt with pants for the wind.',
+      verb: 'wear',
+      reminder: 'You should wear a T-shirt with pants for the wind.',
       alternatives: [['tshirt', 'pants']]
     });
   } else {
     rules.push({
-      hint: 'Choose a dress, or wear a T-shirt with shorts, a skirt, or pants.',
+      verb: 'wear',
+      reminder: 'You should wear a dress, or a T-shirt with shorts, a skirt, or pants.',
       alternatives: [['dress'], ['tshirt', 'shorts'], ['tshirt', 'skirt'], ['tshirt', 'pants']]
     });
   }
 
   if (condition === 'snowy' || condition === 'stormy') {
-    rules.push({ hint: 'Bring boots.', alternatives: [['boots']] });
+    rules.push({ verb: 'put on', reminder: 'You should put on boots.', alternatives: [['boots']] });
   } else if (condition === 'rainy') {
-    rules.push({ hint: 'Bring shoes or boots. Sandals are not suitable for rain.', alternatives: [['shoes'], ['boots']] });
+    rules.push({ verb: 'put on', reminder: 'You should put on shoes or boots. Sandals are not suitable for rain.', alternatives: [['shoes'], ['boots']] });
   } else if (feel === 'hot' || feel === 'warm') {
-    rules.push({ hint: 'Bring shoes or sandals.', alternatives: [['shoes'], ['sandals']] });
+    rules.push({ verb: 'put on', reminder: 'You should put on shoes or sandals.', alternatives: [['shoes'], ['sandals']] });
   } else {
-    rules.push({ hint: 'Bring shoes or boots.', alternatives: [['shoes'], ['boots']] });
+    rules.push({ verb: 'put on', reminder: 'You should put on shoes or boots.', alternatives: [['shoes'], ['boots']] });
   }
 
-  if (feel === 'hot') rules.push({ hint: 'Bring a water bottle.', alternatives: [['waterbottle']] });
-  if (condition === 'rainy') rules.push({ hint: 'Bring an umbrella or a raincoat.', alternatives: [['umbrella'], ['raincoat']] });
-  if (condition === 'stormy') rules.push({ hint: 'Bring a raincoat.', alternatives: [['raincoat']] });
+  if (feel === 'hot') rules.push({ verb: 'bring', reminder: 'You should bring a water bottle.', alternatives: [['waterbottle']] });
+  if (condition === 'rainy') rules.push({ verb: 'bring', reminder: 'You should bring an umbrella or a raincoat.', alternatives: [['umbrella'], ['raincoat']] });
+  if (condition === 'stormy') rules.push({ verb: 'bring', reminder: 'You should bring a raincoat.', alternatives: [['raincoat']] });
   if (condition === 'snowy') {
-    rules.push({ hint: 'Bring gloves and a scarf.', alternatives: [['gloves', 'scarf']] });
+    rules.push({ verb: 'bring', reminder: 'You should bring gloves and a scarf.', alternatives: [['gloves', 'scarf']] });
   }
   if (condition === 'sunny') {
-    rules.push({ hint: 'Bring a hat, sunglasses, or sunscreen.', alternatives: [['hat'], ['sunglasses'], ['sunscreen']] });
+    rules.push({ verb: 'bring', reminder: 'You should bring a hat, sunglasses, or sunscreen.', alternatives: [['hat'], ['sunglasses'], ['sunscreen']] });
   }
   if (condition === 'windy' && feel !== 'cold') {
-    rules.push({ hint: 'Bring a light jacket for the wind.', alternatives: [['jacket']] });
+    rules.push({ verb: 'bring', reminder: 'You should bring a light jacket for the wind.', alternatives: [['jacket']] });
   }
   if (condition === 'foggy' && feel !== 'cold') {
-    rules.push({ hint: 'Bring a jacket or sweater for the foggy day.', alternatives: [['jacket'], ['sweater']] });
+    rules.push({ verb: 'bring', reminder: 'You should bring a jacket or sweater for the foggy day.', alternatives: [['jacket'], ['sweater']] });
   }
   return rules;
 }
 
 function packingRuleIsSatisfied(rule) {
   return rule.alternatives.some(outfit => outfit.every(id => state.packed.has(id)));
+}
+
+function suitablePackingItems() {
+  const { condition, feel } = state.weather;
+  const suitable = new Set(['waterbottle']);
+  const secureBottom = condition === 'windy' || condition === 'stormy';
+
+  if (condition === 'snowy' || feel === 'cold') {
+    ['coat', 'pants', 'sweater', 'gloves', 'scarf'].forEach(id => suitable.add(id));
+  } else if (feel === 'cool') {
+    ['sweater', 'jacket', 'pants'].forEach(id => suitable.add(id));
+  } else if (secureBottom) {
+    ['tshirt', 'pants'].forEach(id => suitable.add(id));
+  } else {
+    ['tshirt', 'dress', 'shorts', 'skirt', 'pants'].forEach(id => suitable.add(id));
+  }
+
+  if (condition === 'snowy' || condition === 'stormy') suitable.add('boots');
+  else if (condition === 'rainy') ['shoes', 'boots'].forEach(id => suitable.add(id));
+  else if (feel === 'hot' || feel === 'warm') ['shoes', 'sandals'].forEach(id => suitable.add(id));
+  else ['shoes', 'boots'].forEach(id => suitable.add(id));
+
+  if (feel === 'hot') suitable.add('portablefan');
+  if (condition === 'sunny') ['hat', 'sunglasses', 'sunscreen'].forEach(id => suitable.add(id));
+  if (condition === 'rainy') ['umbrella', 'raincoat'].forEach(id => suitable.add(id));
+  if (condition === 'stormy') suitable.add('raincoat');
+  if (condition === 'snowy') ['gloves', 'scarf'].forEach(id => suitable.add(id));
+  if (condition === 'windy' && feel !== 'cold') suitable.add('jacket');
+  if (condition === 'foggy' && feel !== 'cold') ['jacket', 'sweater'].forEach(id => suitable.add(id));
+  return suitable;
+}
+
+function packingPracticeSentences() {
+  const rules = packingRules();
+  const wear = rules.find(rule => rule.verb === 'wear').reminder;
+  const putOn = rules.find(rule => rule.verb === 'put on').reminder;
+  const bringRules = rules.filter(rule => rule.verb === 'bring');
+  const bring = bringRules.length ? bringRules.map(rule => rule.reminder).join(' ') : 'You should bring a water bottle.';
+  return [wear, putOn, bring];
+}
+
+function itemNames(ids) {
+  const names = ids.map(id => ITEMS.find(item => item.id === id).name);
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')}, and ${names.at(-1)}`;
+}
+
+function resetBagCheckButton() {
+  $('checkBagBtn').textContent = 'Check my bag';
+  $('checkBagBtn').onclick = null;
 }
 
 function packingAdviceLines() {
@@ -379,7 +434,7 @@ function openPack() {
   state.packed = new Set();
   const weather = state.weather;
   $('packTitle').textContent = `Let's pack for ${state.city.city}!`;
-  $('packPrompt').textContent = `Choose one complete outfit, suitable shoes, and the weather gear you need.${weather.feel === 'hot' ? ' A portable fan can help on a hot day.' : ''}`;
+  $('packPrompt').textContent = packingPracticeSentences().join(' ');
   $('packingAdvice').innerHTML = packingAdviceLines().map(([title, advice]) => `<div class="advice-card"><strong>${title}:</strong> ${advice}</div>`).join('');
   $('packCityFlag').innerHTML = flagMarkup(state.city);
   $('packCityName').textContent = state.city.city;
@@ -393,6 +448,7 @@ function openPack() {
   $('packUpdatedTime').textContent = `Updated: ${new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', dateStyle:'medium', timeStyle:'short'}).format(new Date())} (Taiwan)`;
   $('packListenSentence').textContent = `Let's pack for ${state.city.city}. It is ${weather.condition} and ${weather.feel}. It is ${weather.average} degrees. Put clothes in your bag.`;
   $('bagFeedback').textContent = `What do you need in ${state.city.city}?`;
+  resetBagCheckButton();
   renderItems();
   showScreen('packScreen', 3);
   speak($('packPrompt').textContent);
@@ -408,6 +464,8 @@ function renderItems() {
     btn.setAttribute('aria-pressed', String(state.packed.has(item.id)));
     btn.addEventListener('click', () => {
       state.packed.has(item.id) ? state.packed.delete(item.id) : state.packed.add(item.id);
+      resetBagCheckButton();
+      $('bagFeedback').textContent = `Check your choices for ${state.city.city}.`;
       renderItems();
     });
     $('itemGrid').appendChild(btn);
@@ -420,10 +478,21 @@ function renderItems() {
 }
 
 function checkBag() {
+  const suitable = suitablePackingItems();
+  const unsuitableItems = [...state.packed].filter(id => !suitable.has(id));
+  if (unsuitableItems.length) {
+    const shownItems = unsuitableItems.slice(0, 3);
+    const more = unsuitableItems.length > shownItems.length ? ` and ${unsuitableItems.length - shownItems.length} more item${unsuitableItems.length - shownItems.length === 1 ? '' : 's'}` : '';
+    $('bagFeedback').textContent = `${unsuitableItems.length === 1 ? 'This item does' : 'These items do'} not match the weather: ${itemNames(shownItems)}${more}. You should take ${unsuitableItems.length === 1 ? 'it' : 'them'} out.`;
+    speak($('bagFeedback').textContent);
+    resetBagCheckButton();
+    return;
+  }
   const missingRule = packingRules().find(rule => !packingRuleIsSatisfied(rule));
   if (missingRule) {
-    $('bagFeedback').textContent = `It's ${state.weather.condition} and ${state.weather.feel}. ${missingRule.hint}`;
+    $('bagFeedback').textContent = `It's ${state.weather.condition} and ${state.weather.feel}. ${missingRule.reminder}`;
     speak($('bagFeedback').textContent);
+    resetBagCheckButton();
     return;
   }
   $('bagFeedback').textContent = `Great! Your bag is ready. Let's fly!`;
